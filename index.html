@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="terracotta">
+  <title>Ordena las palabras para hacer la frase</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #f9f3eb;
+      --surface-container-low: #f3e9dc;
+      --surface-container: #ede0d0;
+      --surface-container-high: #e4d4c0;
+      --surface-elevated: #fcf7f0;
+
+      /* Ink */
+      --on-surface: #261b15;
+      --on-surface-variant: #57483f;
+
+      /* Borders */
+      --outline: #9e8a78;
+      --outline-variant: #dfd0be;
+      --primary-border: #c98a6b;
+      --secondary-border: #c4b29e;
+      --tertiary-border: #b5d6c9;
+      --error-border: #e3a8a3;
+
+      /* Accents */
+      --primary: #b84a24;
+      --on-primary: #ffffff;
+      --primary-hover: #9f3e1d;
+      --primary-container: #f7ebe0;
+      --on-primary-container: #7d2e12;
+      --secondary: #8f6524;
+      --tertiary: #1d6356;
+      --tertiary-container: #e1efe9;
+      --on-tertiary-container: #13473d;
+      --error: #b82929;
+      --on-error: #ffffff;
+      --error-container: #fae8e6;
+      --on-error-container: #8a1f1f;
+      --warning-container: #f7eedc;
+      --on-warning-container: #734f17;
+      --warning-border: #dec69a;
+
+      /* Semantic & Focus */
+      --positive: #1d6356;
+      --warning: #8f6524;
+      --focus: #b84a24;
+
+      /* Data series */
+      --data-1: #b84a24;
+      --data-2: #1d6356;
+      --data-3: #b5893e;
+      --data-4: #8c3838;
+      --data-context: #a39384;
+
+      /* Fonts */
+      --font-headline: 'Cormorant Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Plus Jakarta Sans', sans-serif;
+
+      /* Type scale (Focused Tool + Cormorant display adjustment) */
+      --display-size: clamp(2.125rem, 1.5rem + 2.2vw, 3.125rem);
+      --headline-size: clamp(1.375rem, 1.15rem + 0.6vw, 1.625rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Shape */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.75rem;
+      --rounded-arch: 1.75rem 1.75rem 0.375rem 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --brass-light: #d8c3b0;
+      --brass-mid: #b5893e;
+      --soft-shadow: 0 4px 18px rgb(38 27 21 / 0.04);
+      --soft-shadow-raised: 0 8px 28px rgb(38 27 21 / 0.08);
+      --chip-shadow: 0 2px 6px rgb(38 27 21 / 0.06);
+      --warm-hairline: 1px solid var(--outline-variant);
+      --brass-gradient: linear-gradient(90deg, var(--brass-light), var(--brass-mid), var(--brass-light));
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1040px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Hero */
+    .hero {
+      padding-top: var(--space-md);
+      padding-bottom: var(--space-sm);
+    }
+
+    .kicker {
+      margin: 0 0 var(--space-sm) 0;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+
+    .title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      line-height: 1.06;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+    }
+    .title em {
+      font-style: italic;
+      color: var(--primary);
+    }
+
+    .subtitle {
+      margin: var(--space-md) 0 0 0;
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      font-size: var(--subhead-size);
+      line-height: 1.55;
+    }
+
+    .ornament-rule {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+      margin-bottom: var(--space-xs);
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    .ornament-rule::before,
+    .ornament-rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--brass-gradient);
+    }
+
+    /* Summary Arch Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .arch-card {
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-arch);
+      padding: var(--space-lg) var(--space-md) var(--space-md);
+      text-align: center;
+      box-shadow: var(--soft-shadow);
+      transition: box-shadow var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .arch-card:hover {
+      box-shadow: var(--soft-shadow-raised);
+    }
+    .arch-card.is-featured {
+      background-color: var(--primary-container);
+      border-color: var(--primary-border);
+    }
+
+    .arch-label {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    .arch-value {
+      display: block;
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 2.375rem;
+      line-height: 1.05;
+      color: var(--on-surface);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    .arch-caption {
+      display: block;
+      margin-top: var(--space-xs);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--tertiary);
+    }
+
+    .progress-track {
+      margin-top: var(--space-sm);
+      height: var(--space-xs);
+      background-color: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .filter-heading {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin-right: var(--space-xs);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      font-size: var(--body-size);
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-in-out),
+                  color var(--dur-micro) var(--ease-in-out),
+                  border-color var(--dur-micro) var(--ease-in-out),
+                  transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--on-surface);
+      border-color: var(--secondary-border);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--surface-container);
+    }
+
+    .btn-danger-armed {
+      background-color: var(--error-container);
+      color: var(--on-error-container);
+      border-color: var(--error-border);
+    }
+
+    .filter-pill {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      background-color: var(--background);
+      color: var(--on-surface-variant);
+      border: 1px solid var(--outline-variant);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out),
+                  color var(--dur-micro) var(--ease-in-out),
+                  border-color var(--dur-micro) var(--ease-in-out);
+    }
+    .filter-pill:hover {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .filter-pill.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Exercise Cards */
+    .exercise-list {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .exercise-wrap {
+      container-type: inline-size;
+    }
+
+    .exercise-card {
+      background-color: var(--surface-elevated);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+      display: grid;
+      gap: var(--space-md);
+      transition: box-shadow var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .exercise-card:hover {
+      box-shadow: var(--soft-shadow-raised);
+    }
+    .exercise-card.is-correct {
+      border-color: var(--tertiary-border);
+    }
+    .exercise-card.is-incorrect {
+      border-color: var(--error-border);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--warm-hairline);
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .sentence-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.5rem;
+      height: 2.5rem;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-arch);
+      background-color: var(--primary-container);
+      border: 1px solid var(--primary-border);
+      font-family: var(--font-headline);
+      font-size: 1.375rem;
+      font-weight: 700;
+      color: var(--on-primary-container);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    .sentence-heading {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .word-count-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      padding: var(--space-xs) var(--space-sm);
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-full);
+      border: var(--warm-hairline);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+    .status-badge.is-pending {
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+      border-color: var(--outline-variant);
+    }
+    .status-badge.is-correct {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border-color: var(--tertiary-border);
+    }
+    .status-badge.is-incorrect {
+      background-color: var(--error-container);
+      color: var(--on-error-container);
+      border-color: var(--error-border);
+    }
+    .status-badge.is-incomplete {
+      background-color: var(--warning-container);
+      color: var(--on-warning-container);
+      border-color: var(--warning-border);
+    }
+
+    .zone-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .zone-subnote {
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: none;
+    }
+
+    /* Drop / Sentence Construction Zone */
+    .sentence-zone {
+      min-height: 4.5rem;
+      padding: var(--space-md);
+      background-color: var(--surface-container);
+      border: 1.5px dashed var(--outline);
+      border-radius: var(--rounded-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-in-out),
+                  border-color var(--dur-micro) var(--ease-in-out),
+                  box-shadow var(--dur-micro) var(--ease-in-out);
+    }
+    .sentence-zone.has-tokens {
+      border-style: solid;
+      border-color: var(--outline-variant);
+      background-color: var(--surface-container-low);
+    }
+    .sentence-zone.is-drag-over {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+      border-style: dashed;
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .zone-placeholder {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      font-style: italic;
+    }
+
+    /* Word Bank */
+    .word-bank {
+      min-height: 4rem;
+      padding: var(--space-md);
+      background-color: var(--background);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-in-out),
+                  border-color var(--dur-micro) var(--ease-in-out);
+    }
+    .word-bank.is-drag-over {
+      background-color: var(--surface-container-low);
+      border-color: var(--secondary);
+    }
+
+    .bank-empty {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+
+    /* Word Chips */
+    .word-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.25;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: var(--chip-shadow);
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-in-out),
+                  border-color var(--dur-micro) var(--ease-in-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .word-chip--bank {
+      background-color: var(--surface-elevated);
+      color: var(--on-surface);
+      border: 1px solid var(--secondary-border);
+    }
+    .word-chip--bank:hover {
+      background-color: var(--primary-container);
+      border-color: var(--primary-border);
+      transform: translateY(-2px);
+      box-shadow: var(--soft-shadow-raised);
+    }
+
+    .word-chip--placed {
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: 1.5px solid var(--primary-border);
+    }
+    .word-chip--placed:hover {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .exercise-card.is-correct .word-chip--placed {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border-color: var(--tertiary-border);
+    }
+
+    .word-chip.is-dragging {
+      opacity: 0.45;
+    }
+
+    .word-chip.is-drop-target {
+      box-shadow: -3px 0 0 0 var(--primary);
+    }
+
+    /* Card Footer Actions & Feedback */
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-top: var(--space-xs);
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .reorder-note {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .feedback-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      font-size: var(--body-size);
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+    .feedback-banner.is-correct {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border-color: var(--tertiary-border);
+    }
+    .feedback-banner.is-incorrect {
+      background-color: var(--error-container);
+      color: var(--on-error-container);
+      border-color: var(--error-border);
+    }
+    .feedback-banner.is-incomplete {
+      background-color: var(--warning-container);
+      color: var(--on-warning-container);
+      border-color: var(--warning-border);
+    }
+
+    .feedback-icon {
+      flex-shrink: 0;
+      margin-top: 0.125rem;
+    }
+
+    /* Empty filter panel */
+    .empty-panel {
+      text-align: center;
+      padding: var(--space-xl) var(--space-lg);
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+    }
+    .empty-panel p {
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface-variant);
+      font-size: var(--subhead-size);
+    }
+
+    /* Container query inside card */
+    @container (max-width: 520px) {
+      .exercise-card {
+        padding: var(--space-md);
+      }
+      .card-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .action-buttons {
+        width: 100%;
+      }
+      .action-buttons .btn {
+        flex: 1;
+      }
+    }
+
+    /* Mobile page breakpoint */
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .filter-group {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <header class="hero">
+      <p class="kicker">PRÁCTICA DE SINTAXIS · ESPAÑOL</p>
+      <h1 class="title">Ordena las <em>palabras</em> para hacer la frase</h1>
+      <p class="subtitle">
+        Construye las diez oraciones colocando cada palabra en su lugar correspondiente y comprueba tu respuesta en cada frase de forma individual.
+      </p>
+      <div class="ornament-rule" aria-hidden="true">◆ 10 Oraciones · Ejercicio interactivo ◆</div>
+    </header>
+
+    <section class="summary-grid" aria-label="Resumen de progreso">
+      <div class="arch-card">
+        <span class="arch-label">Completadas</span>
+        <span class="arch-value" id="stat-correct">0 / 10</span>
+        <span class="arch-caption">Frases correctas</span>
+      </div>
+
+      <div class="arch-card is-featured">
+        <span class="arch-label">Progreso</span>
+        <span class="arch-value" id="stat-percent">0 %</span>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <span class="arch-caption">Avance del ejercicio</span>
+      </div>
+
+      <div class="arch-card">
+        <span class="arch-label">Pendientes</span>
+        <span class="arch-value" id="stat-pending">10</span>
+        <span class="arch-caption">Por resolver</span>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Controles de visualización y reinicio">
+      <div class="filter-group" role="group" aria-label="Filtrar oraciones por estado">
+        <span class="filter-heading">Mostrar:</span>
+        <button type="button" class="filter-pill is-active" id="filter-all" aria-pressed="true" onclick="setFilter('all')">Todas (10)</button>
+        <button type="button" class="filter-pill" id="filter-pending" aria-pressed="false" onclick="setFilter('pending')">Pendientes</button>
+        <button type="button" class="filter-pill" id="filter-correct" aria-pressed="false" onclick="setFilter('correct')">Correctas</button>
+        <button type="button" class="filter-pill" id="filter-incorrect" aria-pressed="false" onclick="setFilter('incorrect')">Por revisar</button>
+      </div>
+      <button type="button" class="btn btn-secondary" id="btn-reset-all" onclick="resetAllExercise(this)">
+        Reiniciar ejercicio
+      </button>
+    </section>
+
+    <section class="exercise-list" id="exercise-list" aria-label="Lista de oraciones"></section>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    const SENTENCES = [
+      {
+        id: 1,
+        tokens: [`tiene`, `Esta`, `empleados`, `empresa`, `muchos`],
+        accepted: [`Esta empresa tiene muchos empleados`]
+      },
+      {
+        id: 2,
+        tokens: [`del`, `incluye`, `traslado`, `hotel`, `al`, `el`, `precio`, `no`, `viaje`, `El`],
+        accepted: [`El precio del viaje no incluye el traslado al hotel`]
+      },
+      {
+        id: 3,
+        tokens: [`vamos`, `cine`, `miércoles`, `los`, `al`, `Todos`],
+        accepted: [
+          `Todos los miércoles vamos al cine`,
+          `Todos vamos al cine los miércoles`
+        ]
+      },
+      {
+        id: 4,
+        tokens: [`salen`, `y`, `9`, `Ramón`, `casa`, `Lola`, `su`, `a`, `de`, `las`],
+        accepted: [
+          `Ramón y Lola salen de su casa a las 9`,
+          `Lola y Ramón salen de su casa a las 9`,
+          `Ramón y Lola salen a las 9 de su casa`,
+          `Lola y Ramón salen a las 9 de su casa`
+        ]
+      },
+      {
+        id: 5,
+        tokens: [`al`, `señor García`, `No`, `conozco`],
+        accepted: [`No conozco al señor García`]
+      },
+      {
+        id: 6,
+        tokens: [`sé`, `tema`, `de`, `Yo`, `nada`, `no`, `este`],
+        accepted: [`Yo no sé nada de este tema`]
+      },
+      {
+        id: 7,
+        tokens: [`mucho`, `casa`, `dinero`, `vale`, `Esta`],
+        accepted: [`Esta casa vale mucho dinero`]
+      },
+      {
+        id: 8,
+        tokens: [`hermano`, `pasear`, `Mi`, `suele`, `por`, `la`, `playa`],
+        accepted: [`Mi hermano suele pasear por la playa`]
+      },
+      {
+        id: 9,
+        tokens: [`mi`, `es`, `Aurelio Pérez`, `marido`, `el`, `de`, `compañera`],
+        accepted: [`Aurelio Pérez es el marido de mi compañera`]
+      },
+      {
+        id: 10,
+        tokens: [`su`, `No`, `apellido`, `recuerdo`],
+        accepted: [`No recuerdo su apellido`]
+      }
+    ];
+
+    const appState = {
+      placedById: {},
+      statusById: {},
+      filter: `all`
+    };
+
+    let dragContext = null;
+    let resetArmTimer = null;
+
+    function initializeEmptyState() {
+      for (let i = 0; i < SENTENCES.length; i++) {
+        const idKey = String(SENTENCES[i].id);
+        if (!Array.isArray(appState.placedById[idKey])) {
+          appState.placedById[idKey] = [];
+        }
+        if (!appState.statusById[idKey]) {
+          appState.statusById[idKey] = `pending`;
+        }
+      }
+    }
+
+    function sanitizeLoadedState(saved) {
+      if (!saved || typeof saved !== `object`) return;
+      if (saved.filter && [`all`, `pending`, `correct`, `incorrect`].indexOf(saved.filter) !== -1) {
+        appState.filter = saved.filter;
+      }
+      if (saved.placedById && typeof saved.placedById === `object`) {
+        for (let i = 0; i < SENTENCES.length; i++) {
+          const s = SENTENCES[i];
+          const idKey = String(s.id);
+          const rawArr = saved.placedById[idKey];
+          if (Array.isArray(rawArr)) {
+            const seen = {};
+            const validArr = [];
+            for (let j = 0; j < rawArr.length; j++) {
+              const idx = rawArr[j];
+              if (Number.isInteger(idx) && idx >= 0 && idx < s.tokens.length && !seen[idx]) {
+                seen[idx] = true;
+                validArr.push(idx);
+              }
+            }
+            appState.placedById[idKey] = validArr;
+          }
+        }
+      }
+      if (saved.statusById && typeof saved.statusById === `object`) {
+        for (let i = 0; i < SENTENCES.length; i++) {
+          const idKey = String(SENTENCES[i].id);
+          const st = saved.statusById[idKey];
+          if ([`pending`, `correct`, `incorrect`, `incomplete`].indexOf(st) !== -1) {
+            appState.statusById[idKey] = st;
+          }
+        }
+      }
+    }
+
+    async function persistState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) {
+        return;
+      }
+      try {
+        await window.notebookAppApi.setAppState({
+          placedById: appState.placedById,
+          statusById: appState.statusById,
+          filter: appState.filter
+        });
+      } catch (err) {
+        // Sin acción adicional si la persistencia falla
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function padTwo(num) {
+      return num < 10 ? `0` + String(num) : String(num);
+    }
+
+    function getStatusIcon(status) {
+      if (status === `correct`) {
+        return `<svg class="feedback-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+      }
+      if (status === `incorrect`) {
+        return `<svg class="feedback-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>`;
+      }
+      return `<svg class="feedback-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+    }
+
+    function updateSummary() {
+      let correctCount = 0;
+      let pendingCount = 0;
+      let incorrectCount = 0;
+
+      for (let i = 0; i < SENTENCES.length; i++) {
+        const idKey = String(SENTENCES[i].id);
+        const st = appState.statusById[idKey];
+        if (st === `correct`) {
+          correctCount++;
+        } else if (st === `incorrect`) {
+          incorrectCount++;
+          pendingCount++;
+        } else {
+          pendingCount++;
+        }
+      }
+
+      const percent = Math.round((correctCount / SENTENCES.length) * 100);
+
+      const statCorrect = document.getElementById(`stat-correct`);
+      const statPercent = document.getElementById(`stat-percent`);
+      const statPending = document.getElementById(`stat-pending`);
+      const progressFill = document.getElementById(`progress-fill`);
+
+      if (statCorrect) statCorrect.textContent = correctCount + ` / ` + SENTENCES.length;
+      if (statPercent) statPercent.textContent = percent + ` %`;
+      if (statPending) statPending.textContent = String(pendingCount);
+      if (progressFill) progressFill.style.width = percent + `%`;
+
+      const fAll = document.getElementById(`filter-all`);
+      const fPending = document.getElementById(`filter-pending`);
+      const fCorrect = document.getElementById(`filter-correct`);
+      const fIncorrect = document.getElementById(`filter-incorrect`);
+
+      if (fAll) fAll.textContent = `Todas (` + SENTENCES.length + `)`;
+      if (fPending) fPending.textContent = `Pendientes (` + pendingCount + `)`;
+      if (fCorrect) fCorrect.textContent = `Correctas (` + correctCount + `)`;
+      if (fIncorrect) fIncorrect.textContent = `Por revisar (` + incorrectCount + `)`;
+
+      const filterIds = {
+        all: fAll,
+        pending: fPending,
+        correct: fCorrect,
+        incorrect: fIncorrect
+      };
+      const keys = Object.keys(filterIds);
+      for (let k = 0; k < keys.length; k++) {
+        const btn = filterIds[keys[k]];
+        if (!btn) continue;
+        if (appState.filter === keys[k]) {
+          btn.classList.add(`is-active`);
+          btn.setAttribute(`aria-pressed`, `true`);
+        } else {
+          btn.classList.remove(`is-active`);
+          btn.setAttribute(`aria-pressed`, `false`);
+        }
+      }
+    }
+
+    function matchesFilter(status) {
+      if (appState.filter === `all`) return true;
+      if (appState.filter === `correct`) return status === `correct`;
+      if (appState.filter === `incorrect`) return status === `incorrect`;
+      if (appState.filter === `pending`) return status !== `correct`;
+      return true;
+    }
+
+    function getStatusBadgeLabel(status) {
+      if (status === `correct`) return `Correcta`;
+      if (status === `incorrect`) return `Incorrecta`;
+      if (status === `incomplete`) return `Incompleta`;
+      return `Pendiente`;
+    }
+
+    function renderExerciseList() {
+      const container = document.getElementById(`exercise-list`);
+      if (!container) return;
+
+      updateSummary();
+
+      const visibleSentences = [];
+      for (let i = 0; i < SENTENCES.length; i++) {
+        const s = SENTENCES[i];
+        const st = appState.statusById[String(s.id)] || `pending`;
+        if (matchesFilter(st)) {
+          visibleSentences.push(s);
+        }
+      }
+
+      if (visibleSentences.length === 0) {
+        container.innerHTML =
+          `<div class="empty-panel">` +
+          `<p>No hay oraciones en esta categoría en este momento.</p>` +
+          `<button type="button" class="btn btn-primary" onclick="setFilter('all')">Ver todas las oraciones</button>` +
+          `</div>`;
+        return;
+      }
+
+      let html = ``;
+      for (let i = 0; i < visibleSentences.length; i++) {
+        const s = visibleSentences[i];
+        const idKey = String(s.id);
+        const placed = appState.placedById[idKey] || [];
+        const status = appState.statusById[idKey] || `pending`;
+
+        const placedSet = {};
+        for (let p = 0; p < placed.length; p++) {
+          placedSet[placed[p]] = true;
+        }
+
+        const unplacedIndices = [];
+        for (let t = 0; t < s.tokens.length; t++) {
+          if (!placedSet[t]) {
+            unplacedIndices.push(t);
+          }
+        }
+
+        const cardStateClass =
+          status === `correct`
+            ? ` is-correct`
+            : status === `incorrect`
+            ? ` is-incorrect`
+            : ``;
+
+        let placedHtml = ``;
+        if (placed.length === 0) {
+          placedHtml = `<p class="zone-placeholder">Haz clic en las palabras de abajo o arrástralas aquí para construir la frase.</p>`;
+        } else {
+          for (let p = 0; p < placed.length; p++) {
+            const tokenIdx = placed[p];
+            const word = escapeHtml(s.tokens[tokenIdx]);
+            placedHtml +=
+              `<button type="button" class="word-chip word-chip--placed" ` +
+              `draggable="true" ` +
+              `data-sentence-id="` + s.id + `" ` +
+              `data-token-idx="` + tokenIdx + `" ` +
+              `data-placed-pos="` + p + `" ` +
+              `data-origin="placed" ` +
+              `onclick="removePlacedToken(` + s.id + `, ` + p + `)" ` +
+              `onkeydown="handlePlacedKeydown(event, ` + s.id + `, ` + p + `)" ` +
+              `aria-label="Palabra colocada: ` + word + `. Pulsa para devolver al banco o usa las flechas izquierda y derecha para reordenar">` +
+              word +
+              `</button>`;
+          }
+        }
+
+        let bankHtml = ``;
+        if (unplacedIndices.length === 0) {
+          bankHtml = `<p class="bank-empty">Todas las palabras están colocadas. Pulsa «Comprobar» para validar tu frase.</p>`;
+        } else {
+          for (let u = 0; u < unplacedIndices.length; u++) {
+            const tokenIdx = unplacedIndices[u];
+            const word = escapeHtml(s.tokens[tokenIdx]);
+            bankHtml +=
+              `<button type="button" class="word-chip word-chip--bank" ` +
+              `draggable="true" ` +
+              `data-sentence-id="` + s.id + `" ` +
+              `data-token-idx="` + tokenIdx + `" ` +
+              `data-origin="bank" ` +
+              `onclick="placeBankToken(` + s.id + `, ` + tokenIdx + `)" ` +
+              `aria-label="Colocar palabra: ` + word + `">` +
+              word +
+              `</button>`;
+          }
+        }
+
+        let feedbackHtml = ``;
+        if (status === `correct`) {
+          const finalSentence = escapeHtml(
+            placed.map(function (idx) { return s.tokens[idx]; }).join(` `)
+          );
+          feedbackHtml =
+            `<div class="feedback-banner is-correct" role="status" aria-live="polite">` +
+            getStatusIcon(`correct`) +
+            `<span><strong>¡Correcto!</strong> «` + finalSentence + `.»</span>` +
+            `</div>`;
+        } else if (status === `incorrect`) {
+          feedbackHtml =
+            `<div class="feedback-banner is-incorrect" role="status" aria-live="polite">` +
+            getStatusIcon(`incorrect`) +
+            `<span>El orden no es correcto. Revisa la posición de las palabras e inténtalo de nuevo.</span>` +
+            `</div>`;
+        } else if (status === `incomplete`) {
+          const remaining = s.tokens.length - placed.length;
+          feedbackHtml =
+            `<div class="feedback-banner is-incomplete" role="status" aria-live="polite">` +
+            getStatusIcon(`incomplete`) +
+            `<span>Coloca todas las palabras antes de comprobar la frase (faltan ` + remaining + `).</span>` +
+            `</div>`;
+        }
+
+        html +=
+          `<div class="exercise-wrap">` +
+          `<article class="exercise-card` + cardStateClass + `" id="card-` + s.id + `" aria-labelledby="heading-` + s.id + `">` +
+          `<div class="card-header">` +
+          `<div class="card-title-group">` +
+          `<span class="sentence-number" aria-hidden="true">` + padTwo(s.id) + `</span>` +
+          `<h2 class="sentence-heading" id="heading-` + s.id + `">Oración ` + s.id + `</h2>` +
+          `</div>` +
+          `<div class="card-meta">` +
+          `<span class="word-count-tag">` + s.tokens.length + ` palabras</span>` +
+          `<span class="status-badge is-` + status + `">` + getStatusBadgeLabel(status) + `</span>` +
+          `</div>` +
+          `</div>` +
+
+          `<div>` +
+          `<div class="zone-label">` +
+          `<span>Tu frase</span>` +
+          `<span class="zone-subnote">Clic para quitar · Arrastra o usa ← → para reordenar</span>` +
+          `</div>` +
+          `<div class="sentence-zone` + (placed.length > 0 ? ` has-tokens` : ``) + `" ` +
+          `data-drop-zone="sentence" ` +
+          `data-sentence-id="` + s.id + `" ` +
+          `role="region" ` +
+          `aria-label="Zona de construcción para la oración ` + s.id + `">` +
+          placedHtml +
+          `</div>` +
+          `</div>` +
+
+          `<div>` +
+          `<div class="zone-label">` +
+          `<span>Banco de palabras</span>` +
+          `<span class="zone-subnote">` + unplacedIndices.length + ` disponibles</span>` +
+          `</div>` +
+          `<div class="word-bank" ` +
+          `data-drop-zone="bank" ` +
+          `data-sentence-id="` + s.id + `" ` +
+          `role="region" ` +
+          `aria-label="Banco de palabras para la oración ` + s.id + `">` +
+          bankHtml +
+          `</div>` +
+          `</div>` +
+
+          `<div class="card-actions">` +
+          `<div class="action-buttons">` +
+          `<button type="button" class="btn btn-primary" onclick="checkSentence(` + s.id + `)">Comprobar</button>` +
+          `<button type="button" class="btn btn-secondary" onclick="clearSentence(` + s.id + `)"` +
+          (placed.length === 0 ? ` disabled` : ``) +
+          `>Limpiar</button>` +
+          `</div>` +
+          `<p class="reorder-note">` + placed.length + ` de ` + s.tokens.length + ` palabras colocadas</p>` +
+          `</div>` +
+
+          feedbackHtml +
+          `</article>` +
+          `</div>`;
+      }
+
+      container.innerHTML = html;
+      attachDragHandlers();
+    }
+
+    function placeBankToken(sentenceId, tokenIdx) {
+      const idKey = String(sentenceId);
+      const placed = appState.placedById[idKey] || [];
+      if (placed.indexOf(tokenIdx) !== -1) return;
+
+      placed.push(tokenIdx);
+      appState.placedById[idKey] = placed;
+      appState.statusById[idKey] = `pending`;
+
+      renderExerciseList();
+      persistState();
+    }
+
+    function removePlacedToken(sentenceId, placedPos) {
+      const idKey = String(sentenceId);
+      const placed = appState.placedById[idKey] || [];
+      if (placedPos < 0 || placedPos >= placed.length) return;
+
+      placed.splice(placedPos, 1);
+      appState.placedById[idKey] = placed;
+      appState.statusById[idKey] = `pending`;
+
+      renderExerciseList();
+      persistState();
+    }
+
+    function handlePlacedKeydown(event, sentenceId, placedPos) {
+      if (!event) return;
+      const key = event.key;
+      if (key !== `ArrowLeft` && key !== `ArrowRight`) return;
+
+      event.preventDefault();
+      const idKey = String(sentenceId);
+      const placed = appState.placedById[idKey] || [];
+      const targetPos = key === `ArrowLeft` ? placedPos - 1 : placedPos + 1;
+      if (targetPos < 0 || targetPos >= placed.length) return;
+
+      const movedToken = placed[placedPos];
+      placed[placedPos] = placed[targetPos];
+      placed[targetPos] = movedToken;
+
+      appState.placedById[idKey] = placed;
+      appState.statusById[idKey] = `pending`;
+
+      renderExerciseList();
+      persistState();
+
+      const selector =
+        `.word-chip--placed[data-sentence-id="` + sentenceId + `"][data-placed-pos="` + targetPos + `"]`;
+      const focusTarget = document.querySelector(selector);
+      if (focusTarget) focusTarget.focus();
+    }
+
+    function findSentenceById(sentenceId) {
+      for (let i = 0; i < SENTENCES.length; i++) {
+        if (SENTENCES[i].id === sentenceId) return SENTENCES[i];
+      }
+      return null;
+    }
+
+    function checkSentence(sentenceId) {
+      const sentence = findSentenceById(sentenceId);
+      if (!sentence) return;
+
+      const idKey = String(sentenceId);
+      const placed = appState.placedById[idKey] || [];
+
+      if (placed.length < sentence.tokens.length) {
+        appState.statusById[idKey] = `incomplete`;
+        renderExerciseList();
+        persistState();
+        return;
+      }
+
+      const candidate = placed
+        .map(function (idx) { return sentence.tokens[idx]; })
+        .join(` `);
+
+      const isValid = sentence.accepted.indexOf(candidate) !== -1;
+      appState.statusById[idKey] = isValid ? `correct` : `incorrect`;
+
+      renderExerciseList();
+      persistState();
+    }
+
+    function clearSentence(sentenceId) {
+      const idKey = String(sentenceId);
+      appState.placedById[idKey] = [];
+      appState.statusById[idKey] = `pending`;
+
+      renderExerciseList();
+      persistState();
+    }
+
+    function setFilter(filterName) {
+      if ([`all`, `pending`, `correct`, `incorrect`].indexOf(filterName) === -1) return;
+      appState.filter = filterName;
+      renderExerciseList();
+      persistState();
+    }
+
+    function resetAllExercise(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.add(`btn-danger-armed`);
+        btn.textContent = `Pulsa de nuevo para reiniciar`;
+        if (resetArmTimer) clearTimeout(resetArmTimer);
+        resetArmTimer = setTimeout(function () {
+          btn.dataset.armed = `false`;
+          btn.classList.remove(`btn-danger-armed`);
+          btn.textContent = `Reiniciar ejercicio`;
+        }, 4000);
+        return;
+      }
+
+      if (resetArmTimer) clearTimeout(resetArmTimer);
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`btn-danger-armed`);
+      btn.textContent = `Reiniciar ejercicio`;
+
+      for (let i = 0; i < SENTENCES.length; i++) {
+        const idKey = String(SENTENCES[i].id);
+        appState.placedById[idKey] = [];
+        appState.statusById[idKey] = `pending`;
+      }
+      appState.filter = `all`;
+
+      renderExerciseList();
+      persistState();
+    }
+
+    function attachDragHandlers() {
+      const chips = document.querySelectorAll(`.word-chip`);
+      for (let i = 0; i < chips.length; i++) {
+        chips[i].addEventListener(`dragstart`, onChipDragStart);
+        chips[i].addEventListener(`dragend`, onChipDragEnd);
+        chips[i].addEventListener(`dragover`, onChipDragOver);
+        chips[i].addEventListener(`dragleave`, onChipDragLeave);
+        chips[i].addEventListener(`drop`, onChipDrop);
+      }
+
+      const zones = document.querySelectorAll(`[data-drop-zone]`);
+      for (let j = 0; j < zones.length; j++) {
+        zones[j].addEventListener(`dragover`, onZoneDragOver);
+        zones[j].addEventListener(`dragleave`, onZoneDragLeave);
+        zones[j].addEventListener(`drop`, onZoneDrop);
+      }
+    }
+
+    function onChipDragStart(event) {
+      const chip = event.currentTarget;
+      if (!chip) return;
+      const sentenceId = Number(chip.getAttribute(`data-sentence-id`));
+      const tokenIdx = Number(chip.getAttribute(`data-token-idx`));
+      const origin = chip.getAttribute(`data-origin`);
+      const placedPosAttr = chip.getAttribute(`data-placed-pos`);
+      const placedPos = placedPosAttr !== null ? Number(placedPosAttr) : -1;
+
+      dragContext = {
+        sentenceId: sentenceId,
+        tokenIdx: tokenIdx,
+        origin: origin,
+        placedPos: placedPos
+      };
+
+      chip.classList.add(`is-dragging`);
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = `move`;
+        event.dataTransfer.setData(`text/plain`, String(tokenIdx));
+      }
+    }
+
+    function onChipDragEnd(event) {
+      const chip = event.currentTarget;
+      if (chip) chip.classList.remove(`is-dragging`);
+      clearDropHighlights();
+      dragContext = null;
+    }
+
+    function clearDropHighlights() {
+      const overZones = document.querySelectorAll(`.is-drag-over`);
+      for (let i = 0; i < overZones.length; i++) {
+        overZones[i].classList.remove(`is-drag-over`);
+      }
+      const dropTargets = document.querySelectorAll(`.is-drop-target`);
+      for (let j = 0; j < dropTargets.length; j++) {
+        dropTargets[j].classList.remove(`is-drop-target`);
+      }
+    }
+
+    function onChipDragOver(event) {
+      if (!dragContext) return;
+      const targetChip = event.currentTarget;
+      if (!targetChip) return;
+      const targetSentenceId = Number(targetChip.getAttribute(`data-sentence-id`));
+      const targetOrigin = targetChip.getAttribute(`data-origin`);
+      if (targetSentenceId !== dragContext.sentenceId || targetOrigin !== `placed`) return;
+
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = `move`;
+      targetChip.classList.add(`is-drop-target`);
+    }
+
+    function onChipDragLeave(event) {
+      const targetChip = event.currentTarget;
+      if (targetChip) targetChip.classList.remove(`is-drop-target`);
+    }
+
+    function onChipDrop(event) {
+      if (!dragContext) return;
+      const targetChip = event.currentTarget;
+      if (!targetChip) return;
+
+      const targetSentenceId = Number(targetChip.getAttribute(`data-sentence-id`));
+      const targetOrigin = targetChip.getAttribute(`data-origin`);
+      if (targetSentenceId !== dragContext.sentenceId || targetOrigin !== `placed`) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      const targetPos = Number(targetChip.getAttribute(`data-placed-pos`));
+      moveTokenToSentencePosition(dragContext.sentenceId, targetPos);
+      clearDropHighlights();
+      dragContext = null;
+    }
+
+    function onZoneDragOver(event) {
+      if (!dragContext) return;
+      const zone = event.currentTarget;
+      if (!zone) return;
+      const zoneSentenceId = Number(zone.getAttribute(`data-sentence-id`));
+      if (zoneSentenceId !== dragContext.sentenceId) return;
+
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = `move`;
+      zone.classList.add(`is-drag-over`);
+    }
+
+    function onZoneDragLeave(event) {
+      const zone = event.currentTarget;
+      if (!zone) return;
+      if (!zone.contains(event.relatedTarget)) {
+        zone.classList.remove(`is-drag-over`);
+      }
+    }
+
+    function onZoneDrop(event) {
+      if (!dragContext) return;
+      const zone = event.currentTarget;
+      if (!zone) return;
+
+      const zoneSentenceId = Number(zone.getAttribute(`data-sentence-id`));
+      const zoneType = zone.getAttribute(`data-drop-zone`);
+      if (zoneSentenceId !== dragContext.sentenceId) return;
+
+      event.preventDefault();
+
+      if (zoneType === `sentence`) {
+        const idKey = String(zoneSentenceId);
+        const placed = appState.placedById[idKey] || [];
+        moveTokenToSentencePosition(zoneSentenceId, placed.length);
+      } else if (zoneType === `bank` && dragContext.origin === `placed`) {
+        removePlacedToken(zoneSentenceId, dragContext.placedPos);
+      }
+
+      clearDropHighlights();
+      dragContext = null;
+    }
+
+    function moveTokenToSentencePosition(sentenceId, insertPos) {
+      if (!dragContext) return;
+      const idKey = String(sentenceId);
+      const placed = (appState.placedById[idKey] || []).slice();
+
+      if (dragContext.origin === `bank`) {
+        if (placed.indexOf(dragContext.tokenIdx) !== -1) return;
+        const clamped = Math.max(0, Math.min(insertPos, placed.length));
+        placed.splice(clamped, 0, dragContext.tokenIdx);
+      } else if (dragContext.origin === `placed`) {
+        const fromPos = dragContext.placedPos;
+        if (fromPos < 0 || fromPos >= placed.length) return;
+        const removed = placed.splice(fromPos, 1)[0];
+        let adjustedPos = insertPos;
+        if (fromPos < insertPos) adjustedPos = insertPos - 1;
+        const clamped = Math.max(0, Math.min(adjustedPos, placed.length));
+        placed.splice(clamped, 0, removed);
+      }
+
+      appState.placedById[idKey] = placed;
+      appState.statusById[idKey] = `pending`;
+
+      renderExerciseList();
+      persistState();
+    }
+
+    async function initApp() {
+      initializeEmptyState();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          sanitizeLoadedState(saved);
+        } catch (err) {
+          // Continuar con el estado inicial vacío si falla la lectura
+        }
+      }
+
+      renderExerciseList();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
